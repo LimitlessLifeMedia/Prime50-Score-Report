@@ -30,7 +30,21 @@ if(typeof document!=='undefined') {
     const data=new FormData(form);
     const answers=Array.from({length:15},(_,i)=>data.get('q'+i)==='unsure'?null:Number(data.get('q'+i)));
     baselineReport=calculatePrimeScore(answers);
-    form.hidden=true;gapSection.hidden=false;gapSection.scrollIntoView({behavior:'smooth',block:'start'});
+    showBaselineReport(baselineReport);
+    form.hidden=true;results.hidden=false;results.focus();results.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  function showBaselineReport(report){
+    document.getElementById('score-total').textContent=report.total===null?'Incomplete score':report.total+' / 100';
+    document.getElementById('score-summary').textContent=report.total===null?'One or more baseline answers were marked “not sure.” Those are never treated as zero. Completed category scores appear below.':'Your self-reported baseline. Optional goal questions never change your PRIME score.';
+    const list=document.getElementById('category-results');list.replaceChildren();
+    report.categories.forEach(c=>{const p=document.createElement('p');p.textContent=c.name+': '+(c.score===null?'Not scored ('+c.answered+'/5 answered)':c.score+' / 100');list.appendChild(p);});
+    const completed=report.categories.filter(c=>c.score!==null).sort((a,b)=>a.score-b.score);
+    document.getElementById('next-step').textContent=completed.length?'Your lowest completed baseline category is '+completed[0].name.toLowerCase()+'. Consider it alongside your personal goals. A free performance review can help you choose a realistic next step.':'You can review unanswered items or discuss your goals during a free performance review.';
+    document.getElementById('gap-results').replaceChildren();
+    document.getElementById('gap-invite').hidden=false;
+  }
+  document.getElementById('start-gap').addEventListener('click',()=>{
+    results.hidden=true;gapSection.hidden=false;gapSection.scrollIntoView({behavior:'smooth',block:'start'});
   });
   gapForm.addEventListener('submit',event=>{
     event.preventDefault();if(!gapForm.reportValidity()||!baselineReport)return;
@@ -59,6 +73,7 @@ if(typeof document!=='undefined') {
     const privacy=document.createElement('p');privacy.className='score-note';privacy.textContent='Your answers are processed locally in this browser. No quiz responses are sent to PRIME50. Booking a call or joining an email list opens a separate service with its own data collection.';area.appendChild(privacy);
     const completed=report.categories.filter(c=>c.score!==null).sort((a,b)=>a.score-b.score);
     document.getElementById('next-step').textContent=completed.length?'Your lowest completed baseline category is '+completed[0].name.toLowerCase()+'. Consider it alongside your personal goal; a free performance review can help you choose a realistic next step.':'Your baseline categories were not fully scored. You can review your answers or discuss your goals during a free call.';
+    document.getElementById('gap-invite').hidden=true;
     gapSection.hidden=true;results.hidden=false;results.focus();results.scrollIntoView({behavior:'smooth',block:'start'});
   });
   document.getElementById('edit-answers').addEventListener('click',()=>{results.hidden=true;gapSection.hidden=true;form.hidden=false;form.querySelector('input').focus();});
