@@ -78,5 +78,8 @@ if(typeof document!=='undefined') {
   });
   document.getElementById('edit-answers').addEventListener('click',()=>{results.hidden=true;gapSection.hidden=true;form.hidden=false;form.querySelector('input').focus();});
   document.getElementById('print-report').addEventListener('click',()=>window.print());
+  // Keep the form unavailable until both local-only submit handlers and controls are ready.
+  const unavailable=document.getElementById('score-unavailable');
+  if(unavailable){unavailable.hidden=true;form.hidden=false;}
   if(MAILERLITE_FORM_URL){try{const url=new URL(MAILERLITE_FORM_URL);if(url.protocol==='https:'){document.getElementById('mailer-signup').href=url.href;document.getElementById('email-followup').hidden=false;}}catch{}}
 }
